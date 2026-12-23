@@ -1,3 +1,5 @@
+import TutorialButton from "../../tutorial/TutorialButton";
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { useEffect, useMemo, useState } from "react";
 import { Modal } from "react-bootstrap";
 import CustomSelect, {
@@ -163,7 +165,7 @@ export const BulkEditClientsDialog = ({
   };
 
   const renderSeleccion = () => (
-    <div className={style.cuerpo}>
+    <div className={style.cuerpo} data-tour="masivo-campo">
       <p className={style.resumen}>
         El cambio se aplicará a{" "}
         <span className={style.destacado}>{cantidad} cliente(s)</span>{" "}
@@ -186,7 +188,7 @@ export const BulkEditClientsDialog = ({
   );
 
   const renderConfirmacion = () => (
-    <div className={style.confirmacion}>
+    <div className={style.confirmacion} data-tour="masivo-confirmar">
       <p>
         Se cambiará {textos?.nombreCampo} para{" "}
         <span className={style.destacado}>{cantidad} cliente(s)</span>:
@@ -218,12 +220,15 @@ export const BulkEditClientsDialog = ({
       dialogClassName="max-h-[90dvh]"
     >
       <Modal.Header closeButton>
-        {confirmando ? "Confirmar cambio" : textos?.titulo}
+        <span className="me-2">
+          {confirmando ? "Confirmar cambio" : textos?.titulo}
+        </span>
+        <TutorialButton pasos={TUTORIAL_DIALOGO.cambioMasivo} />
       </Modal.Header>
       <Modal.Body>
         {confirmando ? renderConfirmacion() : renderSeleccion()}
       </Modal.Body>
-      <Modal.Footer>
+      <Modal.Footer data-tour="masivo-pie">
         <Button
           label="Cancelar"
           variant="tertiary"

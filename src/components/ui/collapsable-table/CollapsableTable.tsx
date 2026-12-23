@@ -129,13 +129,19 @@ const CollapsableTable: React.FC<CollapsableTableProps> = ({
         if (!React.isValidElement(cell)) return cell;
         const cellElement = cell as React.ReactElement<{
           "data-label"?: string;
+          "data-tour"?: string;
         }>;
         if (cellElement.props["data-label"] !== undefined) return cellElement;
 
         const label = titlesTable[index]?.label;
         if (!label) return cellElement;
 
-        return React.cloneElement(cellElement, { "data-label": label });
+        return React.cloneElement(cellElement, {
+          "data-label": label,
+          ...(index === titlesTable.length - 1 && {
+            "data-tour": "tabla-acciones",
+          }),
+        });
       }
     );
 
@@ -156,7 +162,7 @@ const CollapsableTable: React.FC<CollapsableTableProps> = ({
 
     return (
       <React.Fragment key={groupKey}>
-        <tr className={style.collapsableTable_groupRow}>
+        <tr className={style.collapsableTable_groupRow} data-tour="tabla-grupo">
           <td
             colSpan={titlesTable.length}
             className={`${style.collapsableTable_groupCell} ${
@@ -227,6 +233,7 @@ const CollapsableTable: React.FC<CollapsableTableProps> = ({
       className={`${style.collapsableTable_container} ${
         stickyLastColumn ? style.collapsableTable_stickyActions : ""
       } ${className} custom-scrollbar`}
+      data-tour="tabla"
     >
       {hasData && !loading ? (
         <table className={style.collapsableTable_element}>

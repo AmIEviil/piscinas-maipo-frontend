@@ -686,6 +686,7 @@ const BodyClients = () => {
             <button
               type="button"
               className={style.advancedButton}
+              data-tour="busqueda-avanzada"
               onClick={() => setOpenBusquedaAvanzada(true)}
               aria-haspopup="dialog"
               aria-expanded={openBusquedaAvanzada}
@@ -715,7 +716,10 @@ const BodyClients = () => {
         selectedClients.length > 0 &&
         !openDialog &&
         !openCreateDialog && (
-          <div className="flex flex-row w-full items-center justify-center gap-2 pt-4">
+          <div
+            className="flex flex-row w-full items-center justify-center gap-2 pt-4"
+            data-tour="seleccion"
+          >
             <button
               onClick={() => handleSeeMultiSelectClients(currentClientIndex)}
               className={style.addButton}

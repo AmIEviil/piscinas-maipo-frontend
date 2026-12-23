@@ -130,7 +130,11 @@ const HomeKpis = ({
   ];
 
   return (
-    <section className={style.kpiRow} aria-label="Resumen del día">
+    <section
+      className={style.kpiRow}
+      aria-label="Resumen del día"
+      data-tour="indicadores"
+    >
       {kpis.map((kpi) => {
         const contenido = (
           <>

@@ -61,6 +61,7 @@ const ClientTabs = ({ activa, onCambiar, conteos, mostrarHistorial }: ClientTabs
     <div
       className={style.pestanas}
       role="tablist"
+      data-tour="cliente-pestanas"
       aria-label="Secciones de la ficha del cliente"
     >
       {pestanas.map((pestana, indice) => {

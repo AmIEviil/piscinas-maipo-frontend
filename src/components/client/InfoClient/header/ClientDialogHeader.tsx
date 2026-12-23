@@ -1,3 +1,5 @@
+import TutorialButton from "../../../tutorial/TutorialButton";
+import { TUTORIAL_DIALOGO } from "../../../tutorial/tutoriales";
 import type { IClientForm } from "../types";
 import style from "./ClientDialogHeader.module.css";
 import { formatCLP } from "../../../../utils/formatTextUtils";
@@ -60,6 +62,10 @@ const ClientDialogHeader = ({
             {[direccion, comuna].filter(Boolean).join(", ")}
           </p>
         </div>
+        <TutorialButton
+          pasos={TUTORIAL_DIALOGO.fichaCliente}
+          className={style.cerrar}
+        />
         <button
           type="button"
           className={style.cerrar}
@@ -70,7 +76,7 @@ const ClientDialogHeader = ({
         </button>
       </div>
 
-      <div className={style.chips}>
+      <div className={style.chips} data-tour="cliente-datos">
         {dia && (
           <span className={style.chip}>
             Mantención los <b>{String(dia).toLowerCase()}</b>
@@ -96,7 +102,7 @@ const ClientDialogHeader = ({
         </span>
       </div>
 
-      <div className={style.acciones}>
+      <div className={style.acciones} data-tour="cliente-acciones">
         <a
           className={style.botonCabecera}
           href={`https://www.google.com/maps/search/?api=1&query=${consulta}`}

@@ -1,3 +1,4 @@
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { useEffect, useState } from "react";
 
 // Interfaces y Stores
@@ -112,6 +113,7 @@ const CreateRepairsDialog = ({
   return (
     <FormSheet
       open={open}
+      tutorial={TUTORIAL_DIALOGO.reparacion}
       onClose={handleClose}
       title={repairInfo ? "Editar reparación" : "Nueva reparación"}
       subtitle={

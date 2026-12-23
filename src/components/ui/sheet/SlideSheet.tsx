@@ -1,3 +1,5 @@
+import TutorialButton from "../../tutorial/TutorialButton";
+import type { PasoTutorial } from "../../tutorial/tutoriales";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import style from "./SlideSheet.module.css";
 
@@ -10,6 +12,8 @@ interface SlideSheetProps {
   onCerrar: () => void;
   pie: React.ReactNode;
   children: React.ReactNode;
+  /** Pasos del botón de ayuda de la cabecera. */
+  tutorial: PasoTutorial[];
 }
 
 const FOCUSABLES =
@@ -92,6 +96,7 @@ const SlideSheet = ({
   onCerrar,
   pie,
   children,
+  tutorial,
 }: SlideSheetProps) => {
   const hojaRef = useRef<HTMLDivElement | null>(null);
   const origenRef = useRef<HTMLElement | null>(null);
@@ -195,6 +200,9 @@ const SlideSheet = ({
             {titulo}
             {subtitulo && <small>{subtitulo}</small>}
           </h2>
+          <div className={style.ayuda}>
+            <TutorialButton pasos={tutorial} />
+          </div>
           <button
             type="button"
             className={style.cerrar}
@@ -205,7 +213,9 @@ const SlideSheet = ({
           </button>
         </div>
         <div className={style.cuerpo}>{children}</div>
-        <div className={style.pie}>{pie}</div>
+        <div className={style.pie} data-tour="hoja-pie">
+          {pie}
+        </div>
       </div>
     </>
   );

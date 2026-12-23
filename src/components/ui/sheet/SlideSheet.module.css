@@ -109,8 +109,11 @@
   color: var(--modal-acento);
 }
 
-.cerrar {
+.ayuda {
   margin-left: auto;
+}
+
+.cerrar {
   flex: 0 0 auto;
   font: inherit;
   font-size: var(--fs-lg);

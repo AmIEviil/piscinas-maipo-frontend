@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import TutorialButton from "../../tutorial/TutorialButton";
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -109,10 +111,13 @@ const SolicitarProductosModal = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Solicitar {typeProduct}</DialogTitle>
+      <DialogTitle className="flex flex-row items-center gap-2">
+        Solicitar {typeProduct}
+        <TutorialButton pasos={TUTORIAL_DIALOGO.solicitudProductos} />
+      </DialogTitle>
       <DialogContent>
         {conSelector && (
-          <div className="pt-2">
+          <div className="pt-2" data-tour="solicitud-producto">
             <CustomSelect
               label="Producto a solicitar"
               value={selectedProductId}
@@ -125,14 +130,14 @@ const SolicitarProductosModal = ({
           </div>
         )}
         <div className="flex flex-row gap-4 mt-2">
-          <div className="pt-2 w-full">
+          <div className="pt-2 w-full" data-tour="solicitud-mensaje">
             <textarea
               className="w-full h-32 p-2 border border-gray-300 rounded-md custom-scrollbar resize-none"
               value={mensaje}
               onChange={(e) => setMensaje(e.target.value)}
             />
           </div>
-          <div>
+          <div data-tour="solicitud-cantidad">
             <CustomInputText
               title="Cantidad"
               type="number"

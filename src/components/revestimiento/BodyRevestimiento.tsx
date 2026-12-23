@@ -270,7 +270,7 @@ const BodyRevestimiento = () => {
   };
 
   return (
-    <div>
+    <div data-tour="revestimientos">
       <div className={style.filtersContainer}>
         <div className={style.filters}>
           <InputText
@@ -305,7 +305,7 @@ const BodyRevestimiento = () => {
             value={estadoFilter}
           />
         </div>
-        <div className={style.actionsFilters}>
+        <div className={style.actionsFilters} data-tour="filtros-acciones">
           {hasFilters && (
             <Tooltip title="Limpiar Filtros" arrow leaveDelay={0}>
               <button

@@ -95,7 +95,7 @@ const MonthStatusPanel = ({
   const pendiente = Math.max(0, resumen.granTotal - montoPagado);
 
   return (
-    <section className={style.panel}>
+    <section className={style.panel} data-tour="cliente-estado-mes">
       <h3 className={style.cabecera}>Estado del mes</h3>
       <div className={style.cuerpo}>
         <div className={style.anilloFila}>

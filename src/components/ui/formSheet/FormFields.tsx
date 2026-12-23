@@ -30,7 +30,7 @@ interface FormSectionProps {
 
 /** Tarjeta con titulo que agrupa campos en una grilla de 1 o 2 columnas. */
 export const FormSection = ({ title, icon, children }: FormSectionProps) => (
-  <section className={style.seccion}>
+  <section className={style.seccion} data-tour={title}>
     <h3 className={style.seccionTitulo}>
       {icon && (
         <span className={style.seccionIcono} aria-hidden="true">

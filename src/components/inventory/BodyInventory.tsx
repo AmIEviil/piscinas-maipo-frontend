@@ -174,12 +174,13 @@ const BodyInventory = () => {
           severity="warning"
           onClose={() => setShowLowStockBanner(false)}
           className="mb-4"
+          data-tour="stock-bajo"
         >
           {`${lowStockProducts.length} producto${lowStockProducts.length > 1 ? "s" : ""} con stock bajo: ${lowStockProducts.map((p) => p.nombre).join(", ")}`}
         </Alert>
       )}
       <div className={style.filtersContainer}>
-        <div className={style.filters}>
+        <div className={style.filters} data-tour="filtros">
           <InputText
             title="Buscar por Nombre"
             placeholder="Nombre"
@@ -207,7 +208,7 @@ const BodyInventory = () => {
             }}
           />
         </div>
-        <div className={style.actionsFilters}>
+        <div className={style.actionsFilters} data-tour="filtros-acciones">
           {hasFilters && (
             <Tooltip title="Limpiar Filtros" arrow leaveDelay={0}>
               <button

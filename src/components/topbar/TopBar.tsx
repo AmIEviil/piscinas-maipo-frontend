@@ -1,3 +1,6 @@
+import { TUTORIAL_POR_RUTA } from "../tutorial/tutoriales";
+import ayuda from "../tutorial/TutorialButton.module.css";
+import TutorialButton from "../tutorial/TutorialButton";
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router";
 import style from "./TopBar.module.css";
@@ -10,6 +13,7 @@ import { useHideOnScroll } from "../../hooks/useHideOnScroll";
 export const TopBar = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { pathname } = useLocation();
+  const tutorial = TUTORIAL_POR_RUTA[pathname.replace(/(.)\/+$/, "$1")];
   const { isHidden, reveal } = useHideOnScroll();
 
   /**
@@ -58,10 +62,27 @@ export const TopBar = () => {
         />
         <span className={style.brandName}>Piscinas El Maipo</span>
       </div>
+      {tutorial && (
+        <div className={style.ayuda} data-tour="ayuda">
+          {/* key: al cambiar de vista se cierra el tutorial de la anterior */}
+          <TutorialButton
+            key={pathname}
+            pasos={tutorial}
+            etiqueta="Ayuda"
+            className={ayuda.barra}
+          />
+        </div>
+      )}
       <div className={style.actionsContainer}>
-        <FontSizeControls />
-        <NotificationBell />
-        <CustomDropmenu />
+        <div data-tour="letra">
+          <FontSizeControls />
+        </div>
+        <div data-tour="notificaciones">
+          <NotificationBell />
+        </div>
+        <div data-tour="menu">
+          <CustomDropmenu />
+        </div>
       </div>
     </div>
   );

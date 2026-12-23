@@ -48,7 +48,7 @@ const MaintenanceTimeline = ({
   }
 
   return (
-    <div className={style.linea}>
+    <div className={style.linea} data-tour="cliente-visitas">
       {mantenciones.map((mantencion) => (
         <MaintenanceTimelineItem
           key={mantencion.id}

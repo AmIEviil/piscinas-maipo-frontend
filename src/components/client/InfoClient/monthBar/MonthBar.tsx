@@ -153,7 +153,7 @@ const MonthBar = ({
 
   return (
     <div className={style.barra}>
-      <div className={style.carrusel}>
+      <div className={style.carrusel} data-tour="cliente-meses">
         {hayFlechas && (
           <button
             type="button"
@@ -206,7 +206,7 @@ const MonthBar = ({
       </div>
 
       {mostrarAccion && (
-        <div className={style.accion}>
+        <div className={style.accion} data-tour="cliente-registrar">
           <button type="button" className={style.botonAccion} onClick={onAccion}>
             + {etiquetaAccion}
           </button>

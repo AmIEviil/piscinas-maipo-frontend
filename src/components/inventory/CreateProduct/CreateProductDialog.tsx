@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { useEffect, useRef, useState } from "react";
 import CheckIcon from "@mui/icons-material/Check";
 import SaveIcon from "@mui/icons-material/Save";
@@ -336,6 +337,7 @@ const CreateProductDialog = ({
   return (
     <FormSheet
       open={open}
+      tutorial={TUTORIAL_DIALOGO.producto}
       onClose={handleClose}
       title={`${isEditMode ? "Editar" : "Nuevo"} ${
         esTipo ? "tipo de producto" : "producto"

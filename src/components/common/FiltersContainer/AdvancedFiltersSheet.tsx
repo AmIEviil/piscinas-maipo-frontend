@@ -1,3 +1,4 @@
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import SlideSheet from "../../ui/sheet/SlideSheet";
 import Button from "../../ui/button/Button";
 import FilterField, { type FilterItem } from "./FilterField";
@@ -48,6 +49,7 @@ const AdvancedFiltersSheet = ({
           : "Ningun filtro aplicado"
       }
       onCerrar={onCerrar}
+      tutorial={TUTORIAL_DIALOGO.busquedaAvanzada}
       pie={
         <>
           <Button
@@ -68,6 +70,7 @@ const AdvancedFiltersSheet = ({
         <section
           key={grupo.titulo}
           className={style.grupo}
+          data-tour={grupo.titulo}
           aria-labelledby={`grupo-${indice}`}
         >
           <h3 id={`grupo-${indice}`} className={style.grupoTitulo}>

@@ -1,3 +1,4 @@
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { useEffect, useState } from "react";
 
 import CheckIcon from "@mui/icons-material/Check";
@@ -135,6 +136,7 @@ const CreateRevestimientoDialog = ({
   return (
     <FormSheet
       open={open}
+      tutorial={TUTORIAL_DIALOGO.revestimiento}
       onClose={handleClose}
       title={editando ? "Editar revestimiento" : "Nuevo revestimiento"}
       subtitle={

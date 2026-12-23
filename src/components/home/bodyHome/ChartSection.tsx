@@ -36,7 +36,11 @@ const ChartSection = ({
   mensajeVacio,
   children,
 }: ChartSectionProps) => (
-  <section className={style.chartsHomeContainer} aria-label={titulo}>
+  <section
+    className={style.chartsHomeContainer}
+    aria-label={titulo}
+    data-tour={titulo}
+  >
     <div className={style.sectionHeader}>
       <h2 className={style.titleChart}>{titulo}</h2>
       <ChartViewToggle

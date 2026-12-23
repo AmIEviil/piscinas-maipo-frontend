@@ -30,7 +30,7 @@ const HistoryPanel = ({ clientId, activo }: HistoryPanelProps) => {
     return <p className={style.estado}>Aún no hay cambios registrados.</p>;
 
   return (
-    <ol className={style.lista}>
+    <ol className={style.lista} data-tour="historial-lista">
       {data.map((entrada) => (
         <li key={entrada.id} className={style.item}>
           <p className={style.cambio}>

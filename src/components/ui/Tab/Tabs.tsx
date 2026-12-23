@@ -7,7 +7,7 @@ interface TabsProps {
 
 export const Tabs: React.FC<TabsProps> = ({ options, selectedIndex }) => {
   return (
-    <div className={style.tabsContainer}>
+    <div className={style.tabsContainer} data-tour="pestanas">
       {options.map((option, index) => (
         <span
           key={index}

@@ -1,3 +1,5 @@
+import TutorialButton from "../../tutorial/TutorialButton";
+import type { PasoTutorial } from "../../tutorial/tutoriales";
 import type { ReactNode } from "react";
 import { Modal } from "react-bootstrap";
 import style from "./FormSheet.module.css";
@@ -11,6 +13,8 @@ interface FormSheetProps {
   /** Botones del pie. Quedan fijos abajo mientras el cuerpo hace scroll. */
   footer: ReactNode;
   children: ReactNode;
+  /** Con pasos, la cabecera muestra el botón de ayuda. */
+  tutorial?: PasoTutorial[];
   /** Ancho en escritorio. En celular siempre ocupa la pantalla completa. */
   size?: "md" | "lg" | "xl";
 }
@@ -45,6 +49,7 @@ const FormSheet = ({
   footer,
   children,
   size = "lg",
+  tutorial,
 }: FormSheetProps) => (
   <Modal
     show={open}
@@ -64,6 +69,7 @@ const FormSheet = ({
         <h2 className={style.titulo}>{title}</h2>
         {subtitle && <p className={style.subtitulo}>{subtitle}</p>}
       </div>
+      {tutorial && <TutorialButton pasos={tutorial} className={style.cerrar} />}
       <button
         type="button"
         className={style.cerrar}
@@ -74,7 +80,9 @@ const FormSheet = ({
       </button>
     </header>
     <div className={style.cuerpo}>{children}</div>
-    <footer className={style.pie}>{footer}</footer>
+    <footer className={style.pie} data-tour="form-pie">
+      {footer}
+    </footer>
   </Modal>
 );
 
