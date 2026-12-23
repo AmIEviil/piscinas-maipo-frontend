@@ -1,3 +1,5 @@
+import TutorialButton from "../../tutorial/TutorialButton";
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import style from "./InfoDialogRevestimiento.module.css";
 import { formatMoneyNumber } from "../../../utils/formatTextUtils";
 import { formatDateToDDMMYYYY } from "../../../utils/DateUtils";
@@ -52,7 +54,10 @@ const InfoRevestimientoDialog = ({
       style={{ borderRadius: 24, padding: "1rem" }}
     >
       <Modal.Header className={style.dialogTitle}>
-        <h4 className="self-start">Detalle del Proyecto de Revestimiento</h4>
+        <div className="self-start flex flex-row items-center gap-2">
+          <h4 className="m-0">Detalle del Proyecto de Revestimiento</h4>
+          <TutorialButton pasos={TUTORIAL_DIALOGO.detalleRevestimiento} />
+        </div>
         <div className="flex flex-row justify-between items-center mt-2 w-full">
           <div className="flex flex-col text-sm font-normal text-gray-500 mt-1">
             <span>ID: {revestimientoInfo.id} </span>
@@ -63,7 +68,7 @@ const InfoRevestimientoDialog = ({
               </span>
             </span>
           </div>
-          <div className="">
+          <div data-tour="propuesta-pdf">
             {!filesPropuesta?.length && (
               <Button
                 label="Generar Propuesta PDF"
@@ -84,7 +89,7 @@ const InfoRevestimientoDialog = ({
       <Modal.Body className="custom-scrollbar">
         <div className={style.contentContainer}>
           {/* Sección 1: Cliente */}
-          <div className={style.section}>
+          <div className={style.section} data-tour="propuesta-detalle">
             <h4 className={style.sectionTitle}>
               <PersonIcon /> Información del Cliente
             </h4>
@@ -289,7 +294,7 @@ const InfoRevestimientoDialog = ({
             )}
 
           {/* Resumen Final (Footer interno) */}
-          <div className={style.totalSection}>
+          <div className={style.totalSection} data-tour="propuesta-total">
             <div className={style.totalItem}>
               <span className={style.totalLabel}>Valor Base Revestimiento</span>
               <span className="text-xl font-bold text-gray-600">

@@ -32,6 +32,12 @@
   box-shadow: none;
 }
 
+/* El tutorial también resalta controles de la barra: no se esconde mientras
+   dura. */
+:global(.driver-active) .isHidden {
+  transform: none;
+}
+
 /* Quien pide menos movimiento recibe el mismo comportamiento, sin deslizamiento. */
 @media (prefers-reduced-motion: reduce) {
   .topBarContainer {
@@ -53,6 +59,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Fuera de .actionsContainer: en celular con letra grande esa fila ya ocupa
+   todo el ancho, y la del logo tiene espacio. */
+.ayuda {
+  margin-left: auto;
 }
 
 .actionsContainer {
@@ -98,5 +110,11 @@
 
   .actionsContainer {
     gap: var(--sp-2);
+  }
+
+  /* Sin el margen global de `body button`, el botón de ayuda cabe en la
+     misma fila. */
+  .actionsContainer button {
+    margin-right: 0;
   }
 }

@@ -1,3 +1,4 @@
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { type Client } from "../../../service/client.interface";
 
 // Icons
@@ -223,6 +224,7 @@ const CreateClientDialog = ({
   return (
     <FormSheet
       open={open}
+      tutorial={TUTORIAL_DIALOGO.cliente}
       onClose={onClose}
       title={isEditMode ? "Editar cliente" : "Nuevo cliente"}
       subtitle={

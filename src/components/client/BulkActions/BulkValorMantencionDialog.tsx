@@ -1,3 +1,5 @@
+import TutorialButton from "../../tutorial/TutorialButton";
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { useEffect, useMemo, useState } from "react";
 import { Modal } from "react-bootstrap";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
@@ -199,7 +201,12 @@ export const BulkValorMantencionDialog = ({
 
   const renderEdicion = () => (
     <div className={style.cuerpo}>
-      <div className={style.segmentado} role="group" aria-label="Tipo de alza">
+      <div
+        className={style.segmentado}
+        role="group"
+        aria-label="Tipo de alza"
+        data-tour="valor-tipo"
+      >
         {MODOS.map((opcion) => (
           <button
             key={opcion.modo}
@@ -214,7 +221,7 @@ export const BulkValorMantencionDialog = ({
       </div>
 
       <div>
-        <div className={style.campoCantidad}>
+        <div className={style.campoCantidad} data-tour="valor-cantidad">
           <span className={style.adorno}>{modo === "monto" ? "$" : "%"}</span>
           <input
             type="text"
@@ -231,7 +238,7 @@ export const BulkValorMantencionDialog = ({
         {errorCantidad && <p className={style.error}>{errorCantidad}</p>}
       </div>
 
-      <div className={style.tablaScroll}>
+      <div className={style.tablaScroll} data-tour="valor-tabla">
         <table className={style.tabla}>
           <thead>
             <tr>
@@ -251,7 +258,7 @@ export const BulkValorMantencionDialog = ({
   );
 
   const renderConfirmacion = () => (
-    <div className={style.confirmacion}>
+    <div className={style.confirmacion} data-tour="valor-confirmar">
       <p>
         Se actualizará el valor de mantención de{" "}
         <span className={style.destacado}>{items.length}</span> cliente(s).
@@ -277,12 +284,15 @@ export const BulkValorMantencionDialog = ({
       dialogClassName="max-h-[90dvh]"
     >
       <Modal.Header closeButton>
-        {confirmando ? "Confirmar cambio" : "Modificar valor mantención"}
+        <span className="me-2">
+          {confirmando ? "Confirmar cambio" : "Modificar valor mantención"}
+        </span>
+        <TutorialButton pasos={TUTORIAL_DIALOGO.cambioValor} />
       </Modal.Header>
       <Modal.Body>
         {confirmando ? renderConfirmacion() : renderEdicion()}
       </Modal.Body>
-      <Modal.Footer>
+      <Modal.Footer data-tour="valor-pie">
         <Button
           label={confirmando ? "Volver" : "Cancelar"}
           variant="tertiary"

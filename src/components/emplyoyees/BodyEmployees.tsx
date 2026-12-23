@@ -19,7 +19,7 @@ import CreateEmployeeDialog from "./CreateEmployee/CreateEmployeeDialog";
 import Tooltip from "@mui/material/Tooltip";
 import PencilIcon from "../ui/Icons/PencilIcon";
 import style from "./BodyEmployees.module.css";
-import { useRefetchStore } from "../../store/refetchStore";
+import { useRecargar } from "../../hooks/useRecargar";
 
 const initial_filters: FiltersEmployeesDto = {
   nombre: "",
@@ -33,7 +33,6 @@ const initial_filters: FiltersEmployeesDto = {
 export const BodyEmployees = () => {
   const employeeMutation = useEmployee();
   const employeeIdMutation = useEmployeeById();
-  const shouldRefetch = useRefetchStore((state) => state.shouldRefetch);
 
   const [filterQuery, setFilterQuery] =
     useState<FiltersEmployeesDto>(initial_filters);
@@ -62,7 +61,9 @@ export const BodyEmployees = () => {
 
   useEffect(() => {
     fetchEmployeesData();
-  }, [filterQuery, shouldRefetch]);
+  }, [filterQuery]);
+
+  useRecargar(fetchEmployeesData);
 
   const filters: FilterItem[] = [
     {

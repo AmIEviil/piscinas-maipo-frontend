@@ -111,18 +111,14 @@ const BodyRevestimiento = () => {
 
   const fetchRevestimientos = async () => {
     setIsLoading(true);
-    const handler = setTimeout(async () => {
-      try {
-        const revestimientos = await revestimientoMutation.mutateAsync();
-        setRevestimientos(revestimientos);
-      } catch (error) {
-        console.error("Error fetching revestimientos:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    }, 500);
-
-    return () => clearTimeout(handler);
+    try {
+      const revestimientos = await revestimientoMutation.mutateAsync();
+      setRevestimientos(revestimientos);
+    } catch (error) {
+      console.error("Error fetching revestimientos:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -270,7 +266,7 @@ const BodyRevestimiento = () => {
   };
 
   return (
-    <div>
+    <div data-tour="revestimientos">
       <div className={style.filtersContainer}>
         <div className={style.filters}>
           <InputText
@@ -305,7 +301,7 @@ const BodyRevestimiento = () => {
             value={estadoFilter}
           />
         </div>
-        <div className={style.actionsFilters}>
+        <div className={style.actionsFilters} data-tour="filtros-acciones">
           {hasFilters && (
             <Tooltip title="Limpiar Filtros" arrow leaveDelay={0}>
               <button

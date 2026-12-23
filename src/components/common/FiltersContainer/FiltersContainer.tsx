@@ -39,7 +39,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   return (
-    <div className={style.filtersContainer}>
+    <div className={style.filtersContainer} data-tour="filtros">
       <button
         type="button"
         className={style.toggleFiltersButton}
@@ -63,7 +63,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
         ))}
         {extraControls}
       </div>
-      <div className={style.actionsFilters}>
+      <div className={style.actionsFilters} data-tour="filtros-acciones">
         {actionButtons.map((button, index) => (
           <Tooltip
             title={button.titleTooltip}

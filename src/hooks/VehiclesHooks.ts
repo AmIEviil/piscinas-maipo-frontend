@@ -5,23 +5,15 @@ import type { IVehicle } from "../service/vehicle.interface";
 import { vehicleService } from "../core/services/VehiclesService";
 
 export const useVehicles = () => {
-  const setShouldRefetch = useRefetchStore((state) => state.setShouldRefetch);
   const vehiclesMutation = useMutation({
     mutationFn: vehicleService.getVehicles,
-    onSuccess: () => {
-      setShouldRefetch(false);
-    },
   });
   return vehiclesMutation;
 };
 
 export const useVehicleByPatente = () => {
-  const setShouldRefetch = useRefetchStore((state) => state.setShouldRefetch);
   const vehicleByPatenteMutation = useMutation({
     mutationFn: vehicleService.getVehicleByPatente,
-    onSuccess: () => {
-      setShouldRefetch(false);
-    },
   });
   return vehicleByPatenteMutation;
 };

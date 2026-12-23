@@ -1,3 +1,5 @@
+import TutorialButton from "../../../tutorial/TutorialButton";
+import { TUTORIAL_DIALOGO } from "../../../tutorial/tutoriales";
 import { Modal } from "react-bootstrap";
 import { useClientResumenMonthStore } from "../../../../store/ClientStore";
 import { formatMonthTitle } from "../../../../utils/DateUtils";
@@ -49,19 +51,24 @@ const BoletaModalContainer = () => {
       key={clientInfo.id.value}
     >
       <Modal.Header closeButton>
-        <h2 className="text-xl font-bold">
+        <h2 className="text-xl font-bold me-2">
           Boleta de Pago - {clientInfo?.nombre?.value}
         </h2>
+        <TutorialButton pasos={TUTORIAL_DIALOGO.boleta} />
       </Modal.Header>
       <Modal.Body>
         {/* <pre className="whitespace-pre-wrap">{baseText}</pre> */}
         <textarea
+          data-tour="boleta-texto"
           className="w-full h-160 mt-4 p-2 border border-gray-300 rounded"
           value={resumenText}
           onChange={(e) => setResumenText(e.target.value)}
         />
       </Modal.Body>
-      <Modal.Footer className="flex justify-between items-center">
+      <Modal.Footer
+        className="flex justify-between items-center"
+        data-tour="boleta-pie"
+      >
         <button className="secondary" onClick={() => closeModal()}>
           Cerrar
         </button>

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { useEffect, useState } from "react";
 // UI Components
 import Button from "../../ui/button/Button";
@@ -270,6 +271,9 @@ const VehicleDialog = ({
   return (
     <FormSheet
       open={isOpen}
+      tutorial={
+        viewMode === "delete" ? undefined : TUTORIAL_DIALOGO.vehiculo
+      }
       onClose={handleClose}
       title={handleTitle()}
       subtitle={

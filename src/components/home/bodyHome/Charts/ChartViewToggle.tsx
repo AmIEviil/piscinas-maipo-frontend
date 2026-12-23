@@ -64,6 +64,7 @@ const ChartViewToggle = ({
       ref={grupoRef}
       className={style.toggleGroup}
       role="radiogroup"
+      data-tour="vista-grafico"
       aria-label={`Tipo de vista para ${etiquetaGrupo}`}
       onKeyDown={handleKeyDown}
     >

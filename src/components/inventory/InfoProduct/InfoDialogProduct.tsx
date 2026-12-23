@@ -1,7 +1,6 @@
 import Modal from "react-bootstrap/Modal";
 import { useEffect, useRef } from "react";
 //Icons
-import { useProductStore } from "../../../store/ProductStore";
 import type { IProducto } from "../../../service/products.interface";
 import { formatMoneyNumber } from "../../../utils/formatTextUtils";
 import FieldGroup from "../../ui/labelField/FieldGroup";
@@ -18,14 +17,7 @@ const InfoProductDialog = ({
   productInfo,
   onClose,
 }: InfoProductDialogProps) => {
-  const { products, fetchProducts } = useProductStore();
   const modalRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (products.length === 0) {
-      fetchProducts();
-    }
-  }, [products.length, fetchProducts]);
 
   const handleClose = () => {
     onClose();

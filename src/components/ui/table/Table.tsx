@@ -25,7 +25,10 @@ interface TableGenericProps<T> {
   onOrderChange?: (key: string, order: "ASC" | "DESC") => void;
 }
 
-type CellElement = React.ReactElement<{ "data-label"?: string }>;
+type CellElement = React.ReactElement<{
+  "data-label"?: string;
+  "data-tour"?: string;
+}>;
 type RowElement = React.ReactElement<{ children?: React.ReactNode }>;
 
 const TableGeneric = <T,>({
@@ -71,7 +74,10 @@ const TableGeneric = <T,>({
         const label = titles[index]?.label;
         if (!label) return cellElement;
 
-        return React.cloneElement(cellElement, { "data-label": label });
+        return React.cloneElement(cellElement, {
+          "data-label": label,
+          ...(index === titles.length - 1 && { "data-tour": "tabla-acciones" }),
+        });
       }
     );
 
@@ -79,7 +85,10 @@ const TableGeneric = <T,>({
   };
 
   return (
-    <div className={`${style.tableContainer} custom-scrollbar`}>
+    <div
+      className={`${style.tableContainer} custom-scrollbar`}
+      data-tour="tabla"
+    >
       <div>
         <table>
           <thead>

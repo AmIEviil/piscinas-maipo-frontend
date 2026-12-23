@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { useEffect, useMemo, useState } from "react";
-import debounce from "lodash.debounce";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   useClientsByFilters,
   useClientsById,
@@ -45,7 +44,7 @@ import {
   formatNoResultsFromFilters,
   type FiltroAplicado,
 } from "../../../utils/FiltersUtils";
-import { useRefetchStore } from "../../../store/refetchStore";
+import { useRecargar } from "../../../hooks/useRecargar";
 import CustomModal from "../../ui/modal/CustomModal";
 import { usePermits } from "../../../utils/roleUtils";
 import { useGetComprobantesByParentId } from "../../../hooks/ComprobantePagosHooks";
@@ -102,8 +101,6 @@ const BodyClients = () => {
   const deleteClientMutation = useDeleteClient();
 
   const { setSnackBar } = useSnackBarModalStore();
-  const shouldRefetch = useRefetchStore((state) => state.shouldRefetch);
-  const setShouldRefetch = useRefetchStore((state) => state.setShouldRefetch);
   const [windowWidth, setWindowWidth] = useState(getWindowWidth());
 
   const [clients, setClients] = useState<Record<string, Client[]>>();
@@ -167,29 +164,26 @@ const BodyClients = () => {
   };
 
   const fetchData = async () => {
-    setLoadingTable(true);
-    const handler = setTimeout(async () => {
-      try {
-        const filtered = await clientFilterMutation.mutateAsync(filterQuery);
-        setClients(filtered);
-        setLoadingTable(false);
-      } catch (error) {
-        console.error("Error al filtrar clientes:", error);
-      }
-    }, 500);
-
-    return () => clearTimeout(handler);
+    try {
+      setClients(await clientFilterMutation.mutateAsync(filterQuery));
+    } catch (error) {
+      console.error("Error al filtrar clientes:", error);
+    }
   };
 
   useEffect(() => {
+    setLoadingTable(true);
+    fetchData().finally(() => setLoadingTable(false));
+  }, [filterQuery]);
+
+  // Sin el cargando: al guardar, la tabla se actualiza sin desmontarse ni
+  // perder la posicion del scroll.
+  useRecargar(() => {
     fetchData();
-    if (shouldRefetch) {
-      if (openDialog && selectedClient) {
-        handleSeeDetailsClient(selectedClient);
-      }
-      setShouldRefetch(false);
+    if (openDialog && selectedClient) {
+      handleSeeDetailsClient(selectedClient);
     }
-  }, [filterQuery, shouldRefetch]);
+  });
 
   /**
    * Unico lugar que decide si se ve el aviso de la seleccion.
@@ -240,56 +234,44 @@ const BodyClients = () => {
     setSelectAllOnLoad(false);
   }, [selectAllOnLoad, loadingTable, clients, setSelectAllOnLoad]);
 
-  const handleFilterName = useMemo(
-    () =>
-      debounce((value: string) => {
-        setFilterQuery((prev) => {
-          if (value.length >= 3) {
-            return { ...prev, nombre: value };
-          } else if (value.length === 0) {
-            const updated = { ...prev };
-            delete updated.nombre;
-            return updated;
-          }
-          return prev ?? {};
-        });
-      }, 500),
-    [],
-  );
+  const handleFilterName = (value: string) => {
+    setFilterQuery((prev) => {
+      if (value.length >= 3) {
+        return { ...prev, nombre: value };
+      } else if (value.length === 0) {
+        const updated = { ...prev };
+        delete updated.nombre;
+        return updated;
+      }
+      return prev;
+    });
+  };
 
-  const handleFilterDireccion = useMemo(
-    () =>
-      debounce((value: string) => {
-        setFilterQuery((prev) => {
-          if (value.length >= 3) {
-            return { ...prev, direccion: value };
-          } else if (value.length === 0) {
-            const updated = { ...prev };
-            delete updated.direccion;
-            return updated;
-          }
-          return prev ?? {};
-        });
-      }, 500),
-    [],
-  );
+  const handleFilterDireccion = (value: string) => {
+    setFilterQuery((prev) => {
+      if (value.length >= 3) {
+        return { ...prev, direccion: value };
+      } else if (value.length === 0) {
+        const updated = { ...prev };
+        delete updated.direccion;
+        return updated;
+      }
+      return prev;
+    });
+  };
 
-  const handleFilterTelefono = useMemo(
-    () =>
-      debounce((value: string) => {
-        setFilterQuery((prev) => {
-          if (value.length >= 3) {
-            return { ...prev, telefono: value };
-          } else if (value.length === 0) {
-            const updated = { ...prev };
-            delete updated.telefono;
-            return updated;
-          }
-          return prev ?? {};
-        });
-      }, 500),
-    [],
-  );
+  const handleFilterTelefono = (value: string) => {
+    setFilterQuery((prev) => {
+      if (value.length >= 3) {
+        return { ...prev, telefono: value };
+      } else if (value.length === 0) {
+        const updated = { ...prev };
+        delete updated.telefono;
+        return updated;
+      }
+      return prev;
+    });
+  };
 
   const handleChangeComuna = (value: string) => {
     setFilterQuery((prev) => ({ ...prev, comuna: value }));
@@ -320,6 +302,14 @@ const BodyClients = () => {
     }
   };
 
+  /** Las tres partes de la ficha se piden a la vez; ninguna depende de otra. */
+  const cargarFicha = (clientId: string) =>
+    Promise.all([
+      clientByIdMutation.mutateAsync(clientId).then(setClientInfo),
+      maintenanceByClient.mutateAsync(clientId).then(setMantenciones),
+      comprobantesByClient.mutateAsync(clientId).then(setComprobantes),
+    ]);
+
   const handleSeeDetailsClient = async (client: Client) => {
     // El corte por id va antes de encender el cargando: adentro del try dejaba
     // el modal girando para siempre.
@@ -327,13 +317,7 @@ const BodyClients = () => {
     setLoadingClientInfo(true);
     setSelectedClient(client);
     try {
-      const clientInfo = await clientByIdMutation.mutateAsync(client.id);
-      setClientInfo(clientInfo);
-      setOpenDialog(true);
-      const mantenciones = await maintenanceByClient.mutateAsync(client.id);
-      setMantenciones(mantenciones);
-      const comprobantes = await comprobantesByClient.mutateAsync(client.id);
-      setComprobantes(comprobantes);
+      await cargarFicha(client.id);
       setLoadingClientInfo(false);
     } catch (error) {
       console.error("Error cargando mantenciones:", error);
@@ -355,7 +339,6 @@ const BodyClients = () => {
   const handleDeleteClient = async (id: string) => {
     try {
       await deleteClientMutation.mutateAsync(id);
-      fetchData();
       setOpenPopUp(false);
     } catch (error) {
       console.error("Error eliminando al cliente:", id, error);
@@ -443,8 +426,7 @@ const BodyClients = () => {
     });
   };
 
-  const handleSelectAllInGroup = (key: string, clientsInGroup: Client[]) => {
-    console.log("Seleccionando todos en grupo:", key, clientsInGroup);
+  const handleSelectAllInGroup = (_key: string, clientsInGroup: Client[]) => {
     setSelectedClients((prev) => {
       const allSelected = clientsInGroup.every((client) =>
         prev.some((c) => c.id === client.id),
@@ -471,12 +453,7 @@ const BodyClients = () => {
     setIsMultiClientView(true);
     setLoadingClientInfo(true);
     try {
-      const clientInfo = await clientByIdMutation.mutateAsync(client.id);
-      setClientInfo(clientInfo);
-      const mantenciones = await maintenanceByClient.mutateAsync(client.id);
-      setMantenciones(mantenciones);
-      const comprobantes = await comprobantesByClient.mutateAsync(client.id);
-      setComprobantes(comprobantes);
+      await cargarFicha(client.id);
       setSelectedClient(client);
       setCurrentClientIndex(index);
       setOpenDialog(true);
@@ -676,6 +653,69 @@ const BodyClients = () => {
     },
   ];
 
+  // Las filas estan memorizadas y necesitan un renderRow estable; el ref les da
+  // siempre los manejadores del ultimo render.
+  const accionesFila = useRef({
+    seleccionar: handleSelectClient,
+    ver: handleOpenDialog,
+    editar: handleEditClient,
+    eliminar: handleOpenDeletePopUp,
+  });
+  accionesFila.current = {
+    seleccionar: handleSelectClient,
+    ver: handleOpenDialog,
+    editar: handleEditClient,
+    eliminar: handleOpenDeletePopUp,
+  };
+
+  const renderFila = useCallback(
+    (client: Client, isSelected: boolean) => (
+      <tr key={client.id}>
+        <td>
+          <Checkbox
+            checked={isSelected}
+            onChange={() => accionesFila.current.seleccionar(client)}
+          />
+        </td>
+        <td>{client.nombre}</td>
+        <td>{client.direccion}</td>
+        <td>{client.comuna}</td>
+        <td>{client.telefono}</td>
+        <td>{client.email ? client.email : "No tiene email asociado"}</td>
+        <td>{client.dia_mantencion}</td>
+        <td>{client.frecuencia_mantencion?.nombre ?? "—"}</td>
+        <td>{client.ruta}</td>
+        <td>{formatMoneyNumber(client.valor_mantencion)}</td>
+        <td className="flex flex-row flex-wrap gap-2 items-center justify-center">
+          <Tooltip title="Ver detalles Cliente" arrow leaveDelay={0}>
+            <button
+              className="actions"
+              onClick={() => accionesFila.current.ver(client)}
+            >
+              <VisibilityIcon />
+            </button>
+          </Tooltip>
+          <Tooltip title="Editar Cliente" arrow leaveDelay={0}>
+            <button onClick={() => accionesFila.current.editar(client)}>
+              <EditIcon />
+            </button>
+          </Tooltip>
+          <Tooltip title="Eliminar Cliente" arrow leaveDelay={0}>
+            <button
+              onClick={() =>
+                client.id !== undefined &&
+                accionesFila.current.eliminar(client)
+              }
+            >
+              <TrashIcon className={style.iconAction} />
+            </button>
+          </Tooltip>
+        </td>
+      </tr>
+    ),
+    [],
+  );
+
   return (
     <div className="pt-4 ">
       <div className={style.filtersWrapper}>
@@ -686,6 +726,7 @@ const BodyClients = () => {
             <button
               type="button"
               className={style.advancedButton}
+              data-tour="busqueda-avanzada"
               onClick={() => setOpenBusquedaAvanzada(true)}
               aria-haspopup="dialog"
               aria-expanded={openBusquedaAvanzada}
@@ -715,7 +756,10 @@ const BodyClients = () => {
         selectedClients.length > 0 &&
         !openDialog &&
         !openCreateDialog && (
-          <div className="flex flex-row w-full items-center justify-center gap-2 pt-4">
+          <div
+            className="flex flex-row w-full items-center justify-center gap-2 pt-4"
+            data-tour="seleccion"
+          >
             <button
               onClick={() => handleSeeMultiSelectClients(currentClientIndex)}
               className={style.addButton}
@@ -753,49 +797,7 @@ const BodyClients = () => {
               orderDirection: direction,
             });
           }}
-          renderRow={(client) => (
-            <tr key={client.id}>
-              <td>
-                <Checkbox
-                  checked={selectedClients.some((c) => c.id === client.id)}
-                  onChange={() => handleSelectClient(client)}
-                />
-              </td>
-              <td>{client.nombre}</td>
-              <td>{client.direccion}</td>
-              <td>{client.comuna}</td>
-              <td>{client.telefono}</td>
-              <td>{client.email ? client.email : "No tiene email asociado"}</td>
-              <td>{client.dia_mantencion}</td>
-              <td>{client.frecuencia_mantencion?.nombre ?? "—"}</td>
-              <td>{client.ruta}</td>
-              <td>{formatMoneyNumber(client.valor_mantencion)}</td>
-              <td className="flex flex-row flex-wrap gap-2 items-center justify-center">
-                <Tooltip title="Ver detalles Cliente" arrow leaveDelay={0}>
-                  <button
-                    className="actions"
-                    onClick={() => handleOpenDialog(client)}
-                  >
-                    <VisibilityIcon />
-                  </button>
-                </Tooltip>
-                <Tooltip title="Editar Cliente" arrow leaveDelay={0}>
-                  <button onClick={() => handleEditClient(client)}>
-                    <EditIcon />
-                  </button>
-                </Tooltip>
-                <Tooltip title="Eliminar Cliente" arrow leaveDelay={0}>
-                  <button
-                    onClick={() =>
-                      client.id !== undefined && handleOpenDeletePopUp(client)
-                    }
-                  >
-                    <TrashIcon className={style.iconAction} />
-                  </button>
-                </Tooltip>
-              </td>
-            </tr>
-          )}
+          renderRow={renderFila}
         />
       </div>
       <InfoClientDialog

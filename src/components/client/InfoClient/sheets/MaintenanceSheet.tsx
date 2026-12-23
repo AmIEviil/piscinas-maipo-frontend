@@ -1,3 +1,4 @@
+import { TUTORIAL_DIALOGO } from "../../../tutorial/tutoriales";
 import { useEffect, useMemo, useState } from "react";
 import SlideSheet from "../../../ui/sheet/SlideSheet";
 import style from "./MaintenanceSheet.module.css";
@@ -243,6 +244,7 @@ const MaintenanceSheet = ({
       subtitulo={subtitulo}
       paso={encadena ? "Paso 1 de 2" : undefined}
       onCerrar={onCerrar}
+      tutorial={TUTORIAL_DIALOGO.mantencion}
       pie={
         <>
           <Button label="Cancelar" variant="tertiary" onClick={onCerrar} />
@@ -260,7 +262,7 @@ const MaintenanceSheet = ({
         </>
       }
     >
-      <div className={style.campo}>
+      <div className={style.campo} data-tour="mant-fecha">
         <CustomCalendarV2
           label="Fecha de la visita"
           placeholder="Elegir fecha..."
@@ -275,7 +277,7 @@ const MaintenanceSheet = ({
         />
       </div>
 
-      <fieldset className={style.grupo}>
+      <fieldset className={style.grupo} data-tour="mant-realizada">
         <legend className={style.rotulo}>La mantención, ¿se realizó?</legend>
         <div className={style.opciones}>
           <label className={style.opcion}>
@@ -303,7 +305,7 @@ const MaintenanceSheet = ({
         </div>
       </fieldset>
 
-      <fieldset className={style.grupo}>
+      <fieldset className={style.grupo} data-tour="mant-pago">
         <legend className={style.rotulo}>¿El cliente pagó esta visita?</legend>
         <div className={style.opciones}>
           <label className={style.opcion}>
@@ -337,7 +339,7 @@ const MaintenanceSheet = ({
         )}
       </fieldset>
 
-      <div className={style.campo}>
+      <div className={style.campo} data-tour="mant-productos">
         <span className={style.rotulo}>
           Productos utilizados <span className={style.pista}>(opcional)</span>
         </span>
@@ -406,7 +408,7 @@ const MaintenanceSheet = ({
         )}
       </div>
 
-      <div className={style.campo}>
+      <div className={style.campo} data-tour="mant-observaciones">
         <label htmlFor="mant-observaciones">
           Observaciones <span className={style.pista}>(opcional)</span>
         </label>
@@ -424,7 +426,7 @@ const MaintenanceSheet = ({
         />
       </div>
 
-      <div className={style.totalHoja}>
+      <div className={style.totalHoja} data-tour="mant-total">
         <span>Total de esta visita</span>
         <b>{formatCLP(totalVisita)}</b>
       </div>

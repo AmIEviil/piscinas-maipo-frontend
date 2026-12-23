@@ -26,6 +26,7 @@ export const CustomSnackBar: React.FC<CustomSnackBarProps> = ({
     <div
       className={`${style.snackBarContainer} ${open ? style.show : style.hide}`}
       onClick={onClick}
+      data-tour="seleccion"
     >
       <span>{message}</span>
       {trailing && (

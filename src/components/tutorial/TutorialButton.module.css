@@ -1,0 +1,45 @@
+.icono,
+.barra {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  flex-shrink: 0;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  margin-right: 0;
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.icono {
+  border: 1px solid var(--modal-borde-fuerte);
+  color: var(--modal-acento-2);
+}
+
+.icono:hover {
+  background-color: var(--modal-acento-suave);
+}
+
+.barra {
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.barra:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.barra:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* En celular la barra no tiene espacio para el texto. */
+@media screen and (max-width: 768px) {
+  .barra .etiqueta {
+    display: none;
+  }
+}

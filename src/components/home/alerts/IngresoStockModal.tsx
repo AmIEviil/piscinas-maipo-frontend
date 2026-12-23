@@ -1,3 +1,5 @@
+import TutorialButton from "../../tutorial/TutorialButton";
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { useEffect, useRef, useState } from "react";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -125,6 +127,7 @@ const IngresoStockModal = ({
       <DialogTitle className="flex flex-row items-center gap-2">
         <Inventory2OutlinedIcon color="success" />
         Ingresar stock recibido
+        <TutorialButton pasos={TUTORIAL_DIALOGO.ingresoStock} />
       </DialogTitle>
       <DialogContent dividers>
         <p className="mb-3">
@@ -132,7 +135,10 @@ const IngresoStockModal = ({
           actual.
         </p>
 
-        <div className="flex flex-col gap-3 custom-scrollbar max-h-72 overflow-y-auto">
+        <div
+          className="flex flex-col gap-3 custom-scrollbar max-h-72 overflow-y-auto"
+          data-tour="ingreso-lista"
+        >
           {filas.length === 0 && (
             <span className="text-gray-500">
               No hay productos en la lista. Agrega uno más abajo.
@@ -182,7 +188,7 @@ const IngresoStockModal = ({
         </div>
 
         {opcionesDisponibles.length > 0 && (
-          <div className="pt-4">
+          <div className="pt-4" data-tour="ingreso-agregar">
             <CustomSelect
               label="Agregar otro producto"
               searchable
@@ -195,7 +201,7 @@ const IngresoStockModal = ({
           </div>
         )}
       </DialogContent>
-      <DialogActions>
+      <DialogActions data-tour="ingreso-pie">
         <Button onClick={onClose} color="inherit">
           Cancelar
         </Button>

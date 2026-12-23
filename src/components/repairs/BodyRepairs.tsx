@@ -120,9 +120,9 @@ const BodyRepairs = ({
   };
 
   return (
-    <div>
+    <div data-tour="reparaciones">
       {showFilters ? (
-        <div className={style.filtersContainer}>
+        <div className={style.filtersContainer} data-tour="filtros">
           <InputText
             title="Buscar por cliente"
             value={filterQuery.nombreCliente || ""}

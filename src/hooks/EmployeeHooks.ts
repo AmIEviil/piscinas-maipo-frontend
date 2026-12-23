@@ -5,23 +5,15 @@ import { useSnackbar } from "../utils/snackBarHooks";
 import type { IEmployee } from "../service/employee.interface";
 
 export const useEmployee = () => {
-  const setShouldRefetch = useRefetchStore((state) => state.setShouldRefetch);
   const employeeMutation = useMutation({
     mutationFn: employeeService.getEmployees,
-    onSuccess: () => {
-      setShouldRefetch(false);
-    },
   });
   return employeeMutation;
 };
 
 export const useEmployeeById = () => {
-  const setShouldRefetch = useRefetchStore((state) => state.setShouldRefetch);
   const employeeByIdMutation = useMutation({
     mutationFn: employeeService.getEmployeeById,
-    onSuccess: () => {
-      setShouldRefetch(false);
-    },
   });
   return employeeByIdMutation;
 };

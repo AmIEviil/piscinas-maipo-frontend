@@ -790,6 +790,7 @@ const InfoClientDialog = ({
             <button
               type="button"
               className={style.fab}
+              data-tour="cliente-registrar"
               onClick={() => setHojaMantencionAbierta(true)}
               aria-label="Registrar mantención"
             >
@@ -849,6 +850,7 @@ const InfoClientDialog = ({
               <button
                 type="button"
                 className={style.fab}
+              data-tour="cliente-registrar"
                 onClick={abrirHojaPagoDirecta}
                 aria-label="Registrar pago"
               >
@@ -905,7 +907,7 @@ const InfoClientDialog = ({
             <span className={style.piePosicion}>
               Cliente {currentIndex + 1} <small>de {totalRecords}</small>
             </span>
-            <div className={style.pieNav}>
+            <div className={style.pieNav} data-tour="cliente-navegacion">
               <Button
                 label="‹ Anterior"
                 variant="tertiary"

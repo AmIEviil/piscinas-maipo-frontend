@@ -52,7 +52,7 @@
 }
 
 .collapsableTable_element tbody tr {
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .collapsableTable_element tbody tr:nth-child(even) {

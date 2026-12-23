@@ -54,7 +54,7 @@ const PaymentsPanel = ({
       )}
 
       <div className={style.dosColumnas}>
-        <div>
+        <div data-tour="cobros-lista">
           {comprobantes.length === 0 ? (
             <p className={style.vacio}>No hay pagos registrados en este mes.</p>
           ) : (
@@ -73,7 +73,7 @@ const PaymentsPanel = ({
         </div>
 
         <aside className={style.columnaLado}>
-          <section className={style.panelLado}>
+          <section className={style.panelLado} data-tour="cobros-resumen">
             <h3 className={style.panelLadoCab}>Cobranza del mes</h3>
             <div className={style.panelLadoCuerpo}>
               <div className={style.monto}>

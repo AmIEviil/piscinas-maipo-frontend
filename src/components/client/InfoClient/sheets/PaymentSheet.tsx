@@ -1,3 +1,4 @@
+import { TUTORIAL_DIALOGO } from "../../../tutorial/tutoriales";
 import { useEffect, useMemo, useState } from "react";
 import SlideSheet from "../../../ui/sheet/SlideSheet";
 import Button from "../../../ui/button/Button";
@@ -117,6 +118,7 @@ const PaymentSheet = ({
       titulo="Registrar el pago"
       paso={encadenada ? "Paso 2 de 2" : undefined}
       onCerrar={onCerrar}
+      tutorial={TUTORIAL_DIALOGO.pago}
       pie={
         <>
           <Button
@@ -147,7 +149,7 @@ const PaymentSheet = ({
       )}
 
       {opciones.length > 0 && (
-        <fieldset className={style.grupo}>
+        <fieldset className={style.grupo} data-tour="pago-visitas">
           <legend className={style.rotulo}>¿Qué visitas cubre este pago?</legend>
           <div className={style.cubre}>
             {opciones.map((opcion) => {
@@ -178,7 +180,7 @@ const PaymentSheet = ({
         </fieldset>
       )}
 
-      <div className={style.campo}>
+      <div className={style.campo} data-tour="pago-fecha">
         <CustomCalendarV2
           label="Fecha del pago"
           placeholder="Elegir fecha..."
@@ -190,18 +192,20 @@ const PaymentSheet = ({
         />
       </div>
 
-      <CustomInputText
-        title="Monto recibido"
-        type="text"
-        value={monto ? formatCLP(monto) : ""}
-        onChange={(valor) => {
-          setMontoEditado(true);
-          setMonto(Number(valor.replace(/[^\d]/g, "")));
-        }}
-        customClassContainer={campos.entrada}
-      />
+      <div data-tour="pago-monto">
+        <CustomInputText
+          title="Monto recibido"
+          type="text"
+          value={monto ? formatCLP(monto) : ""}
+          onChange={(valor) => {
+            setMontoEditado(true);
+            setMonto(Number(valor.replace(/[^\d]/g, "")));
+          }}
+          customClassContainer={campos.entrada}
+        />
+      </div>
 
-      <div className={style.campo}>
+      <div className={style.campo} data-tour="pago-comprobante">
         <label htmlFor="pago-archivo">
           Comprobante <span className={style.pista}>(foto o PDF, opcional)</span>
         </label>

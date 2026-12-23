@@ -1,0 +1,59 @@
+/* En rem y con los tokens de la app: el tutorial también debe crecer con el
+   control de tamaño de letra. */
+.driver-popover {
+  max-width: min(24rem, calc(100vw - 1.5rem));
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+}
+
+.driver-popover .driver-popover-title {
+  padding-right: 2rem;
+  font-size: var(--fs-md);
+  font-family: inherit;
+}
+
+.driver-popover .driver-popover-description {
+  font-size: var(--fs-base);
+  font-family: inherit;
+}
+
+.driver-popover .driver-popover-footer {
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.driver-popover .driver-popover-progress-text {
+  color: var(--color-texto-secundario);
+  font-size: var(--fs-sm);
+}
+
+.driver-popover .driver-popover-footer-btn {
+  min-height: var(--tap-min);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-base);
+  text-shadow: none;
+}
+
+.driver-popover .driver-popover-next-btn {
+  border-color: var(--modal-acento-2);
+  background-color: var(--modal-acento-2);
+  color: #ffffff;
+}
+
+.driver-popover .driver-popover-next-btn:hover,
+.driver-popover .driver-popover-next-btn:focus-visible {
+  background-color: var(--modal-cab-bg);
+}
+
+.driver-popover .driver-popover-close-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  color: var(--color-texto-secundario);
+}
+
+.driver-popover button:focus-visible {
+  outline: 3px solid var(--color-secundario);
+  outline-offset: 2px;
+}

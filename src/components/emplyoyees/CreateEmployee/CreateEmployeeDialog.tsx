@@ -1,3 +1,4 @@
+import { TUTORIAL_DIALOGO } from "../../tutorial/tutoriales";
 import { useEffect, useState } from "react";
 import type { IEmployee } from "../../../service/employee.interface";
 
@@ -388,6 +389,9 @@ const CreateEmployeeDialog = ({
   return (
     <FormSheet
       open={isOpen}
+      tutorial={
+        viewMode === "delete" ? undefined : TUTORIAL_DIALOGO.empleado
+      }
       onClose={onClose}
       title={handleTitle()}
       subtitle={

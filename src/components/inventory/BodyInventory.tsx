@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import style from "../client/BodyClients/BodyClients.module.css";
@@ -19,14 +19,13 @@ import Alert from "@mui/material/Alert";
 import Chip from "@mui/material/Chip";
 import CreateProductDialog from "./CreateProduct/CreateProductDialog";
 import InfoProductDialog from "./InfoProduct/InfoDialogProduct";
-import debounce from "lodash.debounce";
 import { formatNoResultsText } from "../../utils/FiltersUtils";
 import {
   useProductStore,
   useTypesProductStore,
 } from "../../store/ProductStore";
 import TrashIcon from "../ui/Icons/TrashIcon";
-import { useRefetchStore } from "../../store/refetchStore";
+import { useRecargar } from "../../hooks/useRecargar";
 import CustomModal from "../ui/modal/CustomModal";
 import CustomSelect from "../ui/Select/Select";
 
@@ -45,7 +44,6 @@ const BodyInventory = () => {
   const deleteProductMutation = useDeleteProduct();
   const { fetchProducts: fetchProductsStore } = useProductStore();
 
-  const { shouldRefetch } = useRefetchStore();
   const { productsTypes, fetchProductsTypes } = useTypesProductStore();
 
   const [products, setProducts] = useState<IProducto[]>();
@@ -70,15 +68,10 @@ const BodyInventory = () => {
   });
 
   const fetchData = async () => {
-    setLoadingTable(true);
     try {
-      const products = await productsMutation.mutateAsync(filterQuery);
-      setProducts(products);
-      fetchProductsStore();
-      setLoadingTable(false);
+      setProducts(await productsMutation.mutateAsync(filterQuery));
     } catch (error) {
       console.log("Error al cargar los productos:", error);
-      setLoadingTable(false);
     }
   };
 
@@ -88,27 +81,33 @@ const BodyInventory = () => {
     }
   }, [productsTypes.length, fetchProductsTypes]);
 
-  const handleFilterName = useMemo(
-    () =>
-      debounce((value: string) => {
-        setFilterQuery((prev) => {
-          if (value.length >= 3) {
-            return { ...prev, nombre: value };
-          } else if (value.length === 0) {
-            // eliminar filtro nombre cuando está vacío
-            const updated = { ...prev };
-            delete updated.nombre;
-            return updated;
-          }
-          return prev ?? {};
-        });
-      }, 500),
-    [],
-  );
+  const handleFilterName = (value: string) => {
+    setFilterQuery((prev) => {
+      if (value.length >= 3) {
+        return { ...prev, nombre: value };
+      } else if (value.length === 0) {
+        const updated = { ...prev };
+        delete updated.nombre;
+        return updated;
+      }
+      return prev;
+    });
+  };
 
   useEffect(() => {
+    setLoadingTable(true);
+    fetchData().finally(() => setLoadingTable(false));
+  }, [filterQuery]);
+
+  // La ficha del cliente lee los productos de este store.
+  useEffect(() => {
+    fetchProductsStore();
+  }, [fetchProductsStore]);
+
+  useRecargar(() => {
     fetchData();
-  }, [shouldRefetch, filterQuery]);
+    fetchProductsStore();
+  });
 
   const handleOpenCreateDialog = (kind: string) => {
     setKindToCreate(kind);
@@ -147,7 +146,6 @@ const BodyInventory = () => {
   const handleDeleteProduct = async (id: string) => {
     try {
       await deleteProductMutation.mutateAsync(id);
-      fetchData();
       handleClosePopUp();
     } catch (error) {
       console.error("Error eliminando al producto:", id, error);
@@ -174,12 +172,13 @@ const BodyInventory = () => {
           severity="warning"
           onClose={() => setShowLowStockBanner(false)}
           className="mb-4"
+          data-tour="stock-bajo"
         >
           {`${lowStockProducts.length} producto${lowStockProducts.length > 1 ? "s" : ""} con stock bajo: ${lowStockProducts.map((p) => p.nombre).join(", ")}`}
         </Alert>
       )}
       <div className={style.filtersContainer}>
-        <div className={style.filters}>
+        <div className={style.filters} data-tour="filtros">
           <InputText
             title="Buscar por Nombre"
             placeholder="Nombre"
@@ -207,7 +206,7 @@ const BodyInventory = () => {
             }}
           />
         </div>
-        <div className={style.actionsFilters}>
+        <div className={style.actionsFilters} data-tour="filtros-acciones">
           {hasFilters && (
             <Tooltip title="Limpiar Filtros" arrow leaveDelay={0}>
               <button

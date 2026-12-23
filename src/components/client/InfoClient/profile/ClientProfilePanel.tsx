@@ -159,7 +159,7 @@ const ClientProfilePanel = ({
 
   return (
     <>
-      <div className={style.barra}>
+      <div className={style.barra} data-tour="ficha-barra">
         <h3 className={style.titulo}>Datos del cliente</h3>
         <div className={style.barraAcciones}>
           <Button label="Ver reparaciones" variant="secondary" onClick={onVerReparaciones} />
@@ -182,7 +182,7 @@ const ClientProfilePanel = ({
         </div>
       </div>
 
-      <div className={style.datos}>
+      <div className={style.datos} data-tour="ficha-datos">
         {camposVisibles.map((clave) => {
           // CustomCalendarV2 ya pinta su propio <label> asociado al campo con
           // aria-labelledby. Repetir el de afuera dejaria el rotulo dos veces
