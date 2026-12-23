@@ -18,7 +18,7 @@ import AddIcon from "@mui/icons-material/Add";
 
 import { titlesVehicles } from "../../constant/vehicles.constant";
 import { useVehicleByPatente, useVehicles } from "../../hooks/VehiclesHooks";
-import { useRefetchStore } from "../../store/refetchStore";
+import { useRecargar } from "../../hooks/useRecargar";
 import VehicleDialog from "./VehicleDialog/VehicleDialog";
 import { ActionsTdTable } from "../common/ActionsTable/ActionsTable";
 import { formatDateToDDMMYYYY } from "../../utils/DateUtils";
@@ -38,7 +38,6 @@ const initial_filters: IFilterVehiclesDto = {
 export const BodyVehicles = () => {
   const vehiclesMutation = useVehicles();
   const vehicleByPatenteMutation = useVehicleByPatente();
-  const shouldRefetch = useRefetchStore((state) => state.shouldRefetch);
 
   const [filterQuery, setFilterQuery] =
     useState<IFilterVehiclesDto>(initial_filters);
@@ -55,7 +54,6 @@ export const BodyVehicles = () => {
     setLoadingTable(true);
     try {
       const vehicles = await vehiclesMutation.mutateAsync(filterQuery);
-      console.log("Fetched vehicles:", vehicles);
       setVehicles(vehicles);
     } catch (error) {
       console.error("Error fetching vehicles:", error);
@@ -66,7 +64,9 @@ export const BodyVehicles = () => {
 
   useEffect(() => {
     fetchVehiclesData();
-  }, [filterQuery, shouldRefetch]);
+  }, [filterQuery]);
+
+  useRecargar(fetchVehiclesData);
 
   const filters: FilterItem[] = [
     {

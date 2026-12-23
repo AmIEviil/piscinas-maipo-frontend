@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import CustomInputText from "../../ui/InputText/CustomInputText";
 import MultiSelectDropdown, {
   type DropdownOptions,
@@ -21,8 +21,8 @@ export interface FilterItem {
  *
  * Guarda lo tecleado en estado propio y solo despues lo empuja hacia arriba.
  * `CustomInputText` es un controlado puro -pinta exactamente el `value` que
- * recibe-, y los filtros de texto de las vistas estan detras de un setter
- * debounceado que ademas ignora las cadenas de menos de tres caracteres: sin
+ * recibe-, y el valor sube con una espera y algunas vistas ademas ignoran las
+ * cadenas de menos de tres caracteres: sin
  * este eco local, el `value` que vuelve sigue vacio y el campo se ve congelado
  * mientras se escribe. `InputText`, el que se usaba antes, escondia su propio
  * estado adentro y por eso no se notaba.
@@ -34,6 +34,7 @@ const FilterTextField: React.FC<{
 }> = ({ filter, containerClassName, campoId }) => {
   const valorExterno = typeof filter.value === "string" ? filter.value : "";
   const [texto, setTexto] = useState(valorExterno);
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Resincroniza cuando el filtro cambia desde afuera (limpiar filtros, un
   // filtro llegado del Home). No pisa lo que se esta escribiendo: mientras el
@@ -52,7 +53,9 @@ const FilterTextField: React.FC<{
       value={texto}
       onChange={(value: string) => {
         setTexto(value);
-        filter.onChange(value);
+        // Unica espera de la cadena: las vistas consultan apenas les llega.
+        clearTimeout(espera.current);
+        espera.current = setTimeout(() => filter.onChange(value), 300);
       }}
     />
   );

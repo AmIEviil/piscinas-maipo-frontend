@@ -21,12 +21,8 @@ export interface TableHeader {
 interface CollapsableTableProps {
   titlesTable: TableHeader[];
   data: Record<string, Client[]>;
-  renderRow: (
-    item: Client,
-    index: number,
-    isSelected: boolean,
-    onSelect: (selected: boolean) => void
-  ) => React.ReactNode;
+  /** Debe ser estable (useCallback): si cambia, se redibujan todas las filas. */
+  renderRow: (item: Client, isSelected: boolean) => React.ReactNode;
   emptyMessage?: React.ReactNode | string;
   loading?: boolean;
   className?: string;
@@ -35,11 +31,6 @@ interface CollapsableTableProps {
   onOrderChange?: (key: string, order: "ASC" | "DESC") => void;
   showCheckBoxes?: boolean;
   selectedItems?: Client[];
-  onItemSelection?: (
-    groupKey: string,
-    itemId: string,
-    selected: boolean
-  ) => void;
   onSelectAllInGroup?: (groupKey: string, groupItems: Client[]) => void;
   /**
    * Deja la ultima columna pegada al borde derecho cuando la tabla desborda a
@@ -48,6 +39,56 @@ interface CollapsableTableProps {
    */
   stickyLastColumn?: boolean;
 }
+
+/**
+ * En celular cada fila se muestra como tarjeta y cada celda necesita saber a
+ * que columna pertenece para poder mostrar su titulo al lado. El CSS lo lee
+ * con attr(data-label); aca se inyecta a partir de titlesTable, sin tocar
+ * los renderRow que ya existen en las vistas.
+ */
+const withCellLabels = (
+  row: React.ReactNode,
+  titlesTable: TableHeader[]
+): React.ReactNode => {
+  if (!React.isValidElement(row)) return row;
+
+  const rowElement = row as React.ReactElement<{
+    children?: React.ReactNode;
+  }>;
+  const cells = React.Children.toArray(rowElement.props.children).map(
+    (cell, index) => {
+      if (!React.isValidElement(cell)) return cell;
+      const cellElement = cell as React.ReactElement<{
+        "data-label"?: string;
+        "data-tour"?: string;
+      }>;
+      if (cellElement.props["data-label"] !== undefined) return cellElement;
+
+      const label = titlesTable[index]?.label;
+      if (!label) return cellElement;
+
+      return React.cloneElement(cellElement, {
+        "data-label": label,
+        ...(index === titlesTable.length - 1 && {
+          "data-tour": "tabla-acciones",
+        }),
+      });
+    }
+  );
+
+  return React.cloneElement(rowElement, undefined, cells);
+};
+
+type FilaProps = Pick<CollapsableTableProps, "renderRow" | "titlesTable"> & {
+  item: Client;
+  isSelected: boolean;
+};
+
+/** Memorizada: con cientos de clientes, marcar uno redibujaba todas las filas. */
+const Fila = React.memo(
+  ({ item, isSelected, renderRow, titlesTable }: FilaProps) =>
+    withCellLabels(renderRow(item, isSelected), titlesTable)
+);
 
 const CollapsableTable: React.FC<CollapsableTableProps> = ({
   titlesTable,
@@ -61,13 +102,14 @@ const CollapsableTable: React.FC<CollapsableTableProps> = ({
   onOrderChange,
   showCheckBoxes,
   selectedItems,
-  onItemSelection,
   onSelectAllInGroup,
   stickyLastColumn = false,
 }) => {
   const [collapsedGroups, setCollapsedGroups] = useState<
     Record<string, boolean>
   >({});
+
+  const selectedIds = new Set(selectedItems?.map((item) => item.id));
 
   const toggleCollapse = (group: string) => {
     setCollapsedGroups((prev) => ({
@@ -88,10 +130,8 @@ const CollapsableTable: React.FC<CollapsableTableProps> = ({
   };
 
   const isGroupAllSelected = (groupItems: Client[]) => {
-    if (!selectedItems || selectedItems.length === 0) return false;
+    if (selectedIds.size === 0) return false;
     if (!groupItems || groupItems.length === 0) return false;
-
-    const selectedIds = new Set(selectedItems.map((item) => item.id));
 
     return groupItems.every((item) => item.id && selectedIds.has(item.id));
   };
@@ -100,52 +140,6 @@ const CollapsableTable: React.FC<CollapsableTableProps> = ({
     if (onSelectAllInGroup) {
       onSelectAllInGroup(groupKey, groupItems);
     }
-  };
-
-  const handleItemSelection = (
-    groupKey: string,
-    item: Client,
-    selected: boolean
-  ) => {
-    if (onItemSelection && item.id) {
-      onItemSelection(groupKey, item.id, selected);
-    }
-  };
-
-  /**
-   * En celular cada fila se muestra como tarjeta y cada celda necesita saber a
-   * que columna pertenece para poder mostrar su titulo al lado. El CSS lo lee
-   * con attr(data-label); aca se inyecta a partir de titlesTable, sin tocar
-   * los renderRow que ya existen en las vistas.
-   */
-  const withCellLabels = (row: React.ReactNode): React.ReactNode => {
-    if (!React.isValidElement(row)) return row;
-
-    const rowElement = row as React.ReactElement<{
-      children?: React.ReactNode;
-    }>;
-    const cells = React.Children.toArray(rowElement.props.children).map(
-      (cell, index) => {
-        if (!React.isValidElement(cell)) return cell;
-        const cellElement = cell as React.ReactElement<{
-          "data-label"?: string;
-          "data-tour"?: string;
-        }>;
-        if (cellElement.props["data-label"] !== undefined) return cellElement;
-
-        const label = titlesTable[index]?.label;
-        if (!label) return cellElement;
-
-        return React.cloneElement(cellElement, {
-          "data-label": label,
-          ...(index === titlesTable.length - 1 && {
-            "data-tour": "tabla-acciones",
-          }),
-        });
-      }
-    );
-
-    return React.cloneElement(rowElement, undefined, cells);
   };
 
   const renderGroupSection = (
@@ -181,10 +175,7 @@ const CollapsableTable: React.FC<CollapsableTableProps> = ({
                     className={style.collapsableTable_checkbox}
                     indeterminate={
                       !groupAllSelected &&
-                      selectedItems !== undefined &&
-                      selectedItems.some((selected) =>
-                        groupItems.some((item) => item.id === selected.id)
-                      )
+                      groupItems.some((item) => selectedIds.has(item.id))
                     }
                   />
                 )}
@@ -208,18 +199,15 @@ const CollapsableTable: React.FC<CollapsableTableProps> = ({
         </tr>
         {!isCollapsed && (
           <>
-            {groupItems.map((item, index) =>
-              withCellLabels(
-                renderRow(
-                  item,
-                  index,
-                  selectedItems
-                    ? selectedItems.some((selected) => selected.id === item.id)
-                    : false,
-                  (selected) => handleItemSelection(groupKey, item, selected)
-                )
-              )
-            )}
+            {groupItems.map((item) => (
+              <Fila
+                key={item.id}
+                item={item}
+                isSelected={selectedIds.has(item.id)}
+                renderRow={renderRow}
+                titlesTable={titlesTable}
+              />
+            ))}
           </>
         )}
       </React.Fragment>

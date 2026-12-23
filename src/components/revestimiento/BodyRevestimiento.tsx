@@ -111,18 +111,14 @@ const BodyRevestimiento = () => {
 
   const fetchRevestimientos = async () => {
     setIsLoading(true);
-    const handler = setTimeout(async () => {
-      try {
-        const revestimientos = await revestimientoMutation.mutateAsync();
-        setRevestimientos(revestimientos);
-      } catch (error) {
-        console.error("Error fetching revestimientos:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    }, 500);
-
-    return () => clearTimeout(handler);
+    try {
+      const revestimientos = await revestimientoMutation.mutateAsync();
+      setRevestimientos(revestimientos);
+    } catch (error) {
+      console.error("Error fetching revestimientos:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {

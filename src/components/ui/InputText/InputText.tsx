@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TextField from "@mui/material/TextField";
-import { debounce } from "@mui/material";
 
 interface InputTextProps {
   title?: string;
@@ -21,14 +20,13 @@ const InputText = ({
 }: InputTextProps) => {
   const [internalValue, setInternalValue] = useState(initialValue);
 
-  const debouncedChange = debounce((val: string) => {
-    onChange(val);
-  }, 500);
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setInternalValue(newValue);
-    debouncedChange(newValue);
+    clearTimeout(espera.current);
+    espera.current = setTimeout(() => onChange(newValue), 300);
   };
 
   useEffect(() => {
