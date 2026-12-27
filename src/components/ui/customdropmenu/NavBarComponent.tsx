@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 
 import EngineeringIcon from "@mui/icons-material/Engineering";
 import HomeIcon from "@mui/icons-material/Home";
+import NotificationsIcon from "@mui/icons-material/Notifications";
 import PeopleOutlineIcon from "@mui/icons-material/PeopleOutline";
 import InventoryIcon from "@mui/icons-material/Inventory";
 import LogoutIcon from "../Icons/LogoutIcon";
@@ -61,6 +62,8 @@ const CustomDropmenu = () => {
         return <PeopleOutlineIcon />;
       case "works":
         return <EngineeringIcon />;
+      case "alerts":
+        return <NotificationsIcon />;
       case "migration":
         return <MigrationsIcon />;
       case "logout":

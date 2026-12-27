@@ -38,6 +38,7 @@ const ROUTES = [
   { name: "vehiculos", path: "/vehiculos" },
   { name: "empleados", path: "/empleados" },
   { name: "usuarios", path: "/usuarios" },
+  { name: "alertas", path: "/alertas" },
   { name: "migraciones", path: "/migraciones" },
 ];
 

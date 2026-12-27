@@ -115,6 +115,12 @@ const VehiclesView = lazy(() =>
   })),
 );
 
+const AlertasView = lazy(() =>
+  import("../views/alertas/AlertasView.tsx").then((module) => ({
+    default: module.AlertasView,
+  })),
+);
+
 export const router = createBrowserRouter(
   [
     {
@@ -185,6 +191,10 @@ export const router = createBrowserRouter(
             {
               path: PAGE_ROUTES.Vehiculos,
               Component: VehiclesView,
+            },
+            {
+              path: PAGE_ROUTES.Alertas,
+              Component: AlertasView,
             },
             { path: "*", Component: PageNotFound },
           ],

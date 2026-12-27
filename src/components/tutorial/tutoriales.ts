@@ -283,6 +283,24 @@ const usuarios: PasoTutorial[] = [
   },
 ];
 
+const alertas: PasoTutorial[] = [
+  {
+    titulo: "Alertas por correo",
+    texto: "Aquí eliges qué avisos automáticos envía la aplicación por correo.",
+  },
+  {
+    ancla: "alertas-destinatarios",
+    titulo: "Quién las recibe",
+    texto: "Los administradores activos que tienen un correo registrado.",
+  },
+  {
+    ancla: "alertas-lista",
+    titulo: "Activar o desactivar",
+    texto:
+      "Cada interruptor se guarda al tocarlo y vale para todos los destinatarios.",
+  },
+];
+
 /** Tutorial de cada vista. Migraciones queda fuera a propósito. */
 export const TUTORIAL_POR_RUTA: Record<string, PasoTutorial[]> = {
   "/": inicio,
@@ -293,6 +311,7 @@ export const TUTORIAL_POR_RUTA: Record<string, PasoTutorial[]> = {
   [PAGE_ROUTES.Empleados]: empleados,
   [PAGE_ROUTES.Vehiculos]: vehiculos,
   [PAGE_ROUTES.Usuarios]: usuarios,
+  [PAGE_ROUTES.Alertas]: alertas,
 };
 
 /** Tutoriales de los diálogos; cada uno tiene su botón en la cabecera. */
