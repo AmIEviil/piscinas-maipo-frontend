@@ -10,6 +10,7 @@ export const PAGE_ROUTES = {
   Vehiculos: "/vehiculos",
   Revestimiento: "/revestimiento",
   Trabajos: "/trabajos",
+  Alertas: "/alertas",
   Migraciones: "/migraciones",
   RestablecerContrasena: "/restablecer-contrasena",
 };
@@ -56,6 +57,12 @@ export const topbarOptions = [
     path: PAGE_ROUTES.Usuarios,
     canAccess: [roles.SUPER_ADMIN],
     icon: "users",
+  },
+  {
+    name: "Alertas",
+    path: PAGE_ROUTES.Alertas,
+    canAccess: [roles.SUPER_ADMIN, roles.ADMIN],
+    icon: "alerts",
   },
   {
     name: "Migraciones",
